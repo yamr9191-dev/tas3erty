@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>تسعيرتي | تسعير ذكي</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}
+body{background:#1e293b;color:#fff;direction:rtl;margin:0}
+header{padding:20px;text-align:center;background:#0f172a}
+.container{max-width:700px;margin:30px auto;padding:20px}
+.card{background:#0f172a;border-radius:15px;padding:20px;margin-bottom:20px;box-shadow:0 10px 25px rgba(0,0,0,.4)}
+h2{margin-top:0;color:#38bdf8}
+input, select{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:none;font-size:16px}
+button{width:100%;padding:14px;border-radius:12px;border:none;background:#38bdf8;color:#0f172a;font-size:18px;cursor:pointer;font-weight:bold}
+button:hover{background:#0ea5e9}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:15px}
+.result-box{background:#0f172a;border-radius:15px;padding:20px;text-align:center;border:1px solid #1e293b}
+.value{font-size:26px;color:#22c55e;margin-top:10px}
+.note{margin-top:10px;color:#facc15;font-size:14px}
+.advice{background:#0f172a;border:1px dashed #38bdf8;padding:15px;border-radius:12px;color:#e5e7eb}
+footer{text-align:center;color:#94a3b8;margin-top:40px}
+</style>
+</head>
+<body>
+<header>
+<h1>تسعيرتي</h1>
+<p>تسعير ذكي للمنتجات الجديدة والمستهلكة – بيع أسرع وبيع مضمون</p>
+</header><div class="container">
+<div class="card">
+<h2>بيانات المنتج</h2>
+<select id="productType">
+  <option value="consumer">منتج مستهلك</option>
+  <option value="new">منتج جديد</option>
+</select>
+<input id="price" type="number" placeholder="سعر الشراء للوحدة أو الكرتونة">
+<input id="quantity" type="number" placeholder="عدد الوحدات (1 لو قطعة واحدة)">
+<input id="market" type="number" placeholder="سعر السوق للوحدة">
+<button onclick="calculate()">احسب التسعير والربح</button>
+</div><div class="card results" id="results" style="display:none">
+<div class="result-box">
+<h3>تكلفة الوحدة</h3>
+<div class="value" id="unitCost"></div>
+</div>
+<div class="result-box">
+<h3>الربح (بيع سريع)</h3>
+<div class="value" id="fastProfit"></div>
+<div class="note" id="fastNote"></div>
+</div>
+<div class="result-box">
+<h3>الربح (بيع آمن)</h3>
+<div class="value" id="marketProfit"></div>
+<div class="note" id="marketNote"></div>
+</div>
+<div class="result-box">
+<h3>الربح (بيع أعلى)</h3>
+<div class="value" id="highProfit"></div>
+<div class="note" id="highNote"></div>
+</div>
+<div class="result-box">
+<h3>سعر البيع (بيع سريع)</h3>
+<div class="value" id="fastPrice"></div>
+</div>
+<div class="result-box">
+<h3>سعر البيع (بيع آمن)</h3>
+<div class="value" id="marketPrice"></div>
+</div>
+<div class="result-box">
+<h3>سعر البيع (بيع أعلى)</h3>
+<div class="value" id="highPrice"></div>
+</div>
+</div><div class="card advice" id="advice" style="display:none"></div>
+</div><footer>
+صلي على النبي ﷺ — تسعيرتي © 2026
+</footer><script>
+function calculate(){
+let price = Number(document.getElementById('price').value);
+let quantity = Number(document.getElementById('quantity').value);
+let market = Number(document.getElementById('market').value);
+let type = document.getElementById('productType').value;
+
+if(!price || !quantity || !market){ alert('من فضلك املأ كل البيانات'); return; }
+
+let unitCost = price / quantity;
+
+// نسب الربح حسب نوع المنتج ونسبة ذكية لو سعر الشراء = السوق
+let fastMultiplier, marketMultiplier, highMultiplier;
+if(type==='consumer'){
+  fastMultiplier=0.95; marketMultiplier=0.97; highMultiplier=1.0;
+} else {
+  fastMultiplier=1.02; marketMultiplier=1.05; highMultiplier=1.1;
+}
+
+// تعديل لو سعر الشراء >= السوق
+if(unitCost >= market){
+  if(type==='consumer'){
+    fastMultiplier = 1.0; marketMultiplier = 1.0; highMultiplier = 1.0;
+  } else {
+    fastMultiplier = 1.01; marketMultiplier = 1.03; highMultiplier = 1.05;
+  }
+}
+
+let fastPrice = market * fastMultiplier; if(fastPrice < unitCost) fastPrice = unitCost*1.01;
+let marketPrice = market * marketMultiplier; if(marketPrice < unitCost) marketPrice = unitCost*1.01;
+let highPrice = market * highMultiplier; if(highPrice < unitCost) highPrice = unitCost*1.01;
+
+let fastProfit = (fastPrice - unitCost)*quantity;
+let marketProfit = (marketPrice - unitCost)*quantity;
+let highProfit = (highPrice - unitCost)*quantity;
+
+let fastPercent = ((fastPrice-unitCost)/unitCost*100).toFixed(1);
+let marketPercent = ((marketPrice-unitCost)/unitCost*100).toFixed(1);
+let highPercent = ((highPrice-unitCost)/unitCost*100).toFixed(1);
+
+// تحديث النصوص تحت السعر
+document.getElementById('fastNote').innerText = `السعر بعد التزويد: ${fastPrice.toFixed(2)} جنيه، الربح: ${fastProfit.toFixed(2)} جنيه، نسبة الربح: ${fastPercent}%`;
+document.getElementById('marketNote').innerText = `السعر بعد التزويد: ${marketPrice.toFixed(2)} جنيه، الربح: ${marketProfit.toFixed(2)} جنيه، نسبة الربح: ${marketPercent}%`;
+document.getElementById('highNote').innerText = `السعر بعد التزويد: ${highPrice.toFixed(2)} جنيه، الربح: ${highProfit.toFixed(2)} جنيه، نسبة الربح: ${highPercent}%`;
+
+document.getElementById('unitCost').innerText = unitCost.toFixed(2)+' جنيه';
+document.getElementById('fastProfit').innerText = fastProfit.toFixed(2)+' جنيه';
+document.getElementById('marketProfit').innerText = marketProfit.toFixed(2)+' جنيه';
+document.getElementById('highProfit').innerText = highProfit.toFixed(2)+' جنيه';
+document.getElementById('fastPrice').innerText = fastPrice.toFixed(2)+' جنيه';
+document.getElementById('marketPrice').innerText = marketPrice.toFixed(2)+' جنيه';
+document.getElementById('highPrice').innerText = highPrice.toFixed(2)+' جنيه';
+
+document.getElementById('results').style.display='grid';
+document.getElementById('advice').style.display='block';
+document.getElementById('advice').innerHTML=`<b>نصيحة تسعيرتي:</b><br>- السعر والمكسب محسوب حسب نوع المنتج وحالة السوق.<br>- اختار السعر حسب رغبتك بالسيولة أو الربح الأعلى<br><b>صلي على النبي ﷺ</b>`;
+}
+</script></body>
+</html>
